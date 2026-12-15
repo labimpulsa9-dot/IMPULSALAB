@@ -11,6 +11,7 @@ import PanelAcademico from "@/components/home/PanelAcademico";
 import NoticiasHome from "@/components/home/NoticiasHome";
 import MenuSuperior from "@/components/home/menusuperior";
 import { SobreNosotrosTeaser } from "@/components/home/SobreNosotros";
+import GalaxiaDelIngles from "@/components/mundo-ingles/galaxia-home/GalaxiaDelIngles";
 import { SOBRE_NOSOTROS } from "@/lib/sobreNosotrosData";
 
 const URL_CUADRO_AMARILLO = "/que-clase-de-emprendedor-soy";
@@ -34,9 +35,7 @@ const MENU_SUPERIOR = [
   {
     id: "tienda-digital",
     label: "Tienda digital",
-    enlaces: [
-      { titulo: "Próximamente", descripcion: "Aquí encontrarás la tienda digital" },
-    ],
+    href: "/impulsa-store",
   },
 ];
 
@@ -170,6 +169,31 @@ export default function Home() {
       publica: true
     }
   ];
+const URL_CUADRO_ROJO = "/Eventos";
+
+// Entonces dime por qué amarras conmigo
+// Ya veo que no te enamoras
+//
+// Pues toma pa' que te enamore more, more
+// Pues toma pa' que te enamore more, more
+// Pues toma pa' que te enamore more, more
+// Pues toma pa' que te enamore more, more
+//
+// Desde que te vi, me fui tras de ti
+// Disimulas pero sé que andas en busca de mí
+// Y aunque ya te veo con los ojos te deseo
+// Rápido encendí, te lo di
+//
+// Si me pide wiki, wiki, wiki, wiki, wiki, wiki
+// Si me un pide zippy, zippy, zippy, zippy, zippy, zippy
+// Yo se lo doy
+// De lo que le gusta le doy más calor
+// En el oscuro al bellaqueo le metemos mejor
+//
+// Hoy sí, tú saliste lista para mí
+// Solo tiré una carnada
+// Tú eres una malvada y ahora mírate encima de mí
+
 
   useEffect(() => {
     const autor = "JULIAN";
@@ -182,7 +206,7 @@ export default function Home() {
 
     const fraseAleatoria = frasesMotivadoras[Math.floor(Math.random() * frasesMotivadoras.length)];
     setFrase(fraseAleatoria);
-
+    // Menú superior del home: no lleva a ninguna página, solo despliega información.
     // El video del ave se ve solo al abrir la página (pestaña nueva) o al recargar el inicio.
     // Si el usuario vuelve al inicio desde otra página, se muestran las frases.
     let yaVioVideo = false;
@@ -469,6 +493,9 @@ export default function Home() {
           <VideoEmprendedores usuario={usuario} />
         </div>
       </section>
+
+      {/* Puerta de entrada al videojuego EL MUNDO DEL INGLÉS (va justo debajo de los videos) */}
+      <GalaxiaDelIngles />
 
       <hr className="w-[98%] mx-auto my-6"/>
       <footer className="mt-auto border-t border-stone-200/50 bg-white">

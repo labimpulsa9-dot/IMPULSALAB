@@ -1,0 +1,340 @@
+/* Galaxia del Inglés: ilustración 100% 2D (CSS + SVG). Sin WebGL ni librerías. */
+
+.seccion {
+  width: 100%;
+  padding: 0 1rem 2rem;
+}
+
+.escena {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  max-width: 72rem;
+  margin: 0 auto;
+  height: clamp(540px, 62vw, 700px);
+  border-radius: 2rem;
+  border: 3px solid rgba(252, 194, 27, 0.55);
+  box-shadow: 0 0 0 6px rgba(0, 56, 147, 0.18), 0 30px 70px -24px rgba(11, 6, 48, 0.7);
+  background: #0b0630;
+}
+
+.escena > * {
+  position: absolute;
+}
+
+/* ---------- Fondo y nebulosas ---------- */
+.fondo {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 50%, #2b1a7a 0%, #170d52 45%, #0b0630 100%);
+  z-index: 0;
+}
+
+.nebulosa {
+  border-radius: 50%;
+  opacity: 0.55;
+  z-index: 0;
+  animation: derivaNebulosa 40s ease-in-out infinite alternate;
+}
+.nebA {
+  width: 60%; height: 70%; left: -12%; top: -18%;
+  background: radial-gradient(closest-side, rgba(255, 80, 170, 0.75), transparent);
+}
+.nebB {
+  width: 55%; height: 65%; right: -14%; bottom: -22%;
+  background: radial-gradient(closest-side, rgba(40, 170, 255, 0.7), transparent);
+  animation-duration: 52s;
+}
+.nebC {
+  width: 40%; height: 45%; right: 12%; top: -12%;
+  background: radial-gradient(closest-side, rgba(150, 90, 255, 0.65), transparent);
+  animation-duration: 46s;
+}
+
+/* ---------- Estrellas y motas ---------- */
+.capaEstrellas,
+.capaMotas,
+.capaDestellos {
+  inset: 0;
+  pointer-events: none;
+}
+.capaEstrellas { z-index: 1; }
+
+.estrella {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.7);
+  animation: titila 4s ease-in-out infinite;
+}
+
+.capaMotas { z-index: 3; }
+.mota {
+  position: absolute;
+  bottom: -10px;
+  border-radius: 50%;
+  opacity: 0;
+  box-shadow: 0 0 8px 2px currentColor;
+  animation: sube 10s linear infinite;
+}
+
+/* ---------- Galaxia espiral ---------- */
+.galaxiaInclinada {
+  left: 50%;
+  top: 50%;
+  width: min(120%, 980px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(-16deg) scaleY(0.52);
+  z-index: 2;
+  pointer-events: none;
+  transition: filter 0.5s ease;
+}
+.galaxiaGira {
+  position: absolute;
+  inset: 0;
+  animation: gira 120s linear infinite;
+  will-change: transform;
+}
+.brazoA,
+.brazoB {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  -webkit-mask-image: radial-gradient(closest-side, #000 18%, transparent 72%);
+  mask-image: radial-gradient(closest-side, #000 18%, transparent 72%);
+}
+.brazoA {
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 90, 170, 0) 0deg, rgba(255, 90, 170, 0.8) 38deg, rgba(160, 100, 255, 0.5) 80deg, rgba(160, 100, 255, 0) 120deg,
+    rgba(60, 180, 255, 0) 180deg, rgba(60, 180, 255, 0.75) 220deg, rgba(60, 180, 255, 0) 300deg, rgba(255, 90, 170, 0) 360deg
+  );
+}
+.brazoB {
+  transform: rotate(90deg) scale(0.78);
+  background: conic-gradient(
+    from 0deg,
+    rgba(252, 194, 27, 0) 0deg, rgba(252, 194, 27, 0.7) 40deg, rgba(255, 130, 60, 0.4) 90deg, rgba(255, 130, 60, 0) 130deg,
+    rgba(255, 255, 255, 0) 190deg, rgba(255, 255, 255, 0.45) 230deg, rgba(255, 255, 255, 0) 290deg, rgba(252, 194, 27, 0) 360deg
+  );
+}
+.nucleo {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 26%; height: 26%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fffbe0 0%, rgba(255, 224, 120, 0.85) 30%, rgba(255, 140, 80, 0.35) 62%, transparent 100%);
+  animation: late 5s ease-in-out infinite;
+}
+
+/* ---------- Planetas, islas, guacamaya ---------- */
+.flota {
+  z-index: 4;
+  pointer-events: none;
+  animation: flota var(--v, 8s) ease-in-out var(--d, 0s) infinite;
+}
+.cuerpo {
+  filter: drop-shadow(0 10px 14px rgba(5, 0, 30, 0.55));
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.45s ease;
+}
+.cuerpo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.guacamaya {
+  z-index: 5;
+  left: 2%;
+  bottom: 3%;
+  width: clamp(104px, 17%, 210px);
+  pointer-events: none;
+}
+.guacamayaVuela {
+  animation: aleteo 3.4s ease-in-out infinite;
+  transform-origin: 50% 70%;
+  filter: drop-shadow(0 14px 16px rgba(5, 0, 30, 0.55));
+}
+.guacamayaVuela img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: rotate(-6deg);
+}
+
+/* ---------- Destellos mágicos (aparecen al pasar el mouse) ---------- */
+.capaDestellos { z-index: 6; }
+.destello {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  opacity: 0;
+  transform: scale(0);
+  transition: opacity 0.3s ease, transform 0.4s ease;
+}
+.destello svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 6px #ffe28a); }
+
+/* ---------- Resplandor que sigue al cursor ---------- */
+.resplandor {
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(circle 240px at var(--mx) var(--my), rgba(255, 236, 160, 0.38), rgba(255, 140, 220, 0.16) 45%, transparent 70%);
+  mix-blend-mode: screen;
+}
+
+/* ---------- Zona clicable de toda la galaxia ---------- */
+.areaClic {
+  inset: 0;
+  z-index: 7;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Texto y botón ---------- */
+.contenido {
+  z-index: 8;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+  padding: 1.5rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.titulo {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-montserrat), system-ui, sans-serif;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  font-size: clamp(2.75rem, 12vw, 6rem);
+  color: #fcc21b;
+  -webkit-text-stroke: 0.04em #3a1360;
+  paint-order: stroke fill;
+  text-shadow:
+    0 0.06em 0 #ce1126,
+    0 0.12em 0 #8c0c1c,
+    0 0.2em 0.35em rgba(5, 0, 30, 0.6),
+    0 0 0.7em rgba(255, 210, 90, 0.55);
+}
+.tituloLinea:nth-child(2) {
+  font-size: 0.78em;
+  color: #fff;
+  text-shadow:
+    0 0.06em 0 #003893,
+    0 0.12em 0 #00235e,
+    0 0.2em 0.35em rgba(5, 0, 30, 0.6),
+    0 0 0.7em rgba(140, 200, 255, 0.6);
+}
+
+.subtitulo {
+  margin: 0;
+  max-width: 30rem;
+  font-family: var(--font-montserrat), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1rem, 2.3vw, 1.35rem);
+  line-height: 1.35;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(5, 0, 30, 0.9), 0 0 3px rgba(5, 0, 30, 0.9);
+}
+
+.boton {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.75rem;
+  padding: 0.9rem 2.2rem;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  font-family: var(--font-montserrat), system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.05rem, 2.6vw, 1.4rem);
+  letter-spacing: 0.02em;
+  color: #2a0e4f;
+  text-decoration: none;
+  background: linear-gradient(180deg, #ffe066 0%, #fcc21b 55%, #f29a0a 100%);
+  box-shadow: 0 6px 0 #b86a00, 0 14px 26px rgba(5, 0, 30, 0.55), 0 0 28px rgba(252, 194, 27, 0.55);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+  animation: palpita 2.6s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+.boton:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 4px;
+}
+.boton:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #b86a00, 0 8px 16px rgba(5, 0, 30, 0.5);
+}
+
+/* ---------- Interacción con puntero real (mouse) ---------- */
+@media (hover: hover) {
+  .escena:hover .resplandor { opacity: 1; }
+  .escena:hover { border-color: rgba(255, 226, 138, 0.95); }
+  .escena:hover .galaxiaInclinada { filter: brightness(1.25) saturate(1.2); }
+  .escena:hover .cuerpo {
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 14px rgba(255, 226, 138, 0.8)) drop-shadow(0 10px 14px rgba(5, 0, 30, 0.55));
+  }
+  .escena:hover .destello {
+    opacity: 1;
+    transform: scale(1);
+    animation: destella 1.6s ease-in-out infinite;
+  }
+  .boton:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 9px 0 #b86a00, 0 18px 30px rgba(5, 0, 30, 0.55), 0 0 40px rgba(255, 220, 90, 0.85);
+  }
+}
+
+/* ---------- Pantallas pequeñas ---------- */
+@media (max-width: 640px) {
+  .seccion { padding: 0 0.5rem 1.5rem; }
+  .escena { height: clamp(520px, 150vw, 640px); border-radius: 1.5rem; }
+  .galaxiaInclinada { width: 190%; transform: translate(-50%, -50%) rotate(-16deg) scaleY(0.6); }
+  .guacamaya { width: 28%; left: -1%; bottom: 1%; }
+  .cuerpo { transform: scale(1.35); }
+}
+
+/* ---------- Animaciones ---------- */
+@keyframes gira { to { transform: rotate(360deg); } }
+@keyframes flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes aleteo {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(6px, -10px) rotate(2deg); }
+  50% { transform: translate(0, -16px) rotate(0deg); }
+  75% { transform: translate(-6px, -8px) rotate(-2deg); }
+}
+@keyframes titila { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes sube {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  12% { opacity: 0.9; }
+  100% { transform: translateY(-640px) translateX(24px); opacity: 0; }
+}
+@keyframes late { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.15); } }
+@keyframes derivaNebulosa { from { transform: translate(0, 0) scale(1); } to { transform: translate(5%, 4%) scale(1.12); } }
+@keyframes palpita { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.12); } }
+@keyframes destella { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.5) rotate(25deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .escena *, .escena *::before, .escena *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .mota { display: none; }
+  .estrella { opacity: 0.8; }
+}

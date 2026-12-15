@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const RUTAS_PUBLICAS = ["/", "/login", "/register", "/Eventos", "/Nosotros"];
+const RUTAS_PUBLICAS = ["/", "/login", "/register", "/Eventos", "/Nosotros", "/mundo-del-ingles"];
 
 // Rutas que exigen un rol concreto. Aquí es solo la "puerta"; los datos los protege RLS.
 const RUTAS_POR_ROL = [{ prefijo: "/panel-de-control", roles: ["PROFESOR", "DIRECTOR", "ADMINISTRADOR"] }];

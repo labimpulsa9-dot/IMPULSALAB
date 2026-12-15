@@ -1,0 +1,121 @@
+/* Cubre toda la ventana para que no se vea el fondo de plumas del sitio. */
+.pantalla {
+  --c: #fcc21b;
+  position: fixed; inset: 0; z-index: 70; overflow-y: auto;
+  display: grid; place-items: center; padding: 1.25rem; text-align: center; color: #fff;
+  background: radial-gradient(ellipse 80% 70% at 50% 40%, #2b1a7a 0%, #170d52 50%, #0b0630 100%);
+  font-family: var(--font-montserrat), system-ui, sans-serif;
+}
+/* Fondo ilustrado (espacio) para la selección de personaje y la selección de mundo. */
+.fondoEspacio {
+  background: #0b0630 center bottom / cover no-repeat; /* la imagen se asigna desde page.js (FONDO_ESPACIO) */
+}
+.tarjeta, .mapa { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; }
+.tarjeta { max-width: 32rem; }
+.mapa { max-width: 80rem; }
+.titulo {
+  margin: 0; font-weight: 800; font-size: clamp(1.8rem, 7vw, 3rem); line-height: 1.05; color: #fcc21b;
+  text-shadow: 0 0.06em 0 #ce1126, 0 0.14em 0 #8c0c1c, 0 0 0.6em rgba(255, 210, 90, 0.5);
+}
+/* Logo central de la galaxia en el mapa de mundos */
+.logo { grid-column: 1 / -1; justify-self: center; width: min(100%, 17rem); height: auto; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5)); user-select: none; }
+.soloLectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lema { margin: 0; font-weight: 600; font-size: 1.1rem; }
+.aviso { margin: 0; opacity: 0.9; max-width: 28rem; }
+.barra { display: flex; justify-content: space-between; align-items: center; width: 100%; font-weight: 700; }
+.jugador, .puntos { padding: 0.35rem 0.9rem; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+.puntos { color: #fcc21b; }
+
+.avatares { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.avatar {
+  width: 3.5rem; height: 3.5rem; font-size: 1.9rem; border-radius: 50%; cursor: pointer;
+  border: 3px solid transparent; background: rgba(255, 255, 255, 0.12);
+}
+.avatarOn { border-color: #fcc21b; background: rgba(252, 194, 27, 0.25); transform: scale(1.1); }
+.campo {
+  width: 100%; max-width: 20rem; padding: 0.8rem 1rem; border-radius: 0.9rem; border: 2px solid #fff;
+  font: inherit; font-weight: 600; text-align: center; color: #170d52; background: #fff;
+}
+
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 3.2rem; padding: 0.7rem 1.8rem;
+  border-radius: 999px; border: 3px solid #fff; cursor: pointer; font: inherit; font-weight: 800; color: #2a0e4f;
+  background: linear-gradient(180deg, #ffe066 0%, #fcc21b 55%, #f29a0a 100%); box-shadow: 0 5px 0 #b86a00;
+}
+.boton:active { transform: translateY(3px); box-shadow: 0 2px 0 #b86a00; }
+.fila { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; }
+
+.volver {
+  display: inline-flex; align-items: center; min-height: 3rem; padding: 0.6rem 1.6rem;
+  border-radius: 999px; border: 2px solid #fff; color: #fff; font-weight: 700; text-decoration: none;
+}
+.volver:hover { background: rgba(255, 255, 255, 0.14); }
+.enlace { background: none; border: 0; color: #fff; opacity: 0.75; text-decoration: underline; cursor: pointer; font: inherit; }
+.pie { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; }
+
+/* En celular: cuadrícula. En pantallas grandes (más abajo): plano con el camino de estrellas. */
+.plano { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 1rem 0.8rem; width: 100%; }
+/* Cada mundo es solo su imagen (sin cuadro de fondo): al hacer clic entra al juego. */
+.mundo {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
+  padding: 0.3rem; border: 0; background: none; cursor: pointer; font: inherit; color: #fff;
+  transition: transform 0.2s ease;
+}
+.mundoImg {
+  width: 100%; height: 8.5rem; object-fit: contain; user-select: none;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45)); transition: filter 0.2s ease;
+}
+.mundo:hover:not(:disabled) { transform: translateY(-6px) scale(1.05); }
+.mundo:hover:not(:disabled) .mundoImg { filter: drop-shadow(0 0 14px #fff) drop-shadow(0 0 22px var(--c)); }
+.mundo:active:not(:disabled) { transform: scale(0.97); }
+.mundo:disabled { cursor: not-allowed; }
+.mundoBloqueado .mundoImg { filter: grayscale(1) brightness(0.5); }
+.candado {
+  position: absolute; top: 3rem; left: 50%; transform: translateX(-50%); font-size: 2.4rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)); pointer-events: none;
+}
+.mundoEstrellas { color: #fcc21b; letter-spacing: 0.1em; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
+.camino { display: none; }
+
+/* Plano de la galaxia: logo al centro, mundos alrededor y camino de estrellas. */
+@media (min-width: 900px) {
+  .plano {
+    display: block; position: relative; aspect-ratio: 1672 / 941;
+    width: min(100%, 78rem, calc((100vh - 9rem) * 1.7769));
+  }
+  .camino {
+    display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    filter: drop-shadow(0 0 4px rgba(255, 212, 59, 0.85));
+  }
+  .camino polygon { fill: #ffd43b; stroke: #c98a00; stroke-width: 1.5; stroke-linejoin: round; }
+  .logo { position: absolute; left: 51.4%; top: 45%; width: 28%; transform: translate(-50%, -50%); }
+  .mundo { position: absolute; left: var(--x); top: var(--y); width: 16%; padding: 0; transform: translate(-50%, -50%); z-index: 1; }
+  .mundo:hover:not(:disabled) { transform: translate(-50%, calc(-50% - 6px)) scale(1.05); }
+  .mundo:active:not(:disabled) { transform: translate(-50%, -50%) scale(0.97); }
+  .mundoImg { height: auto; }
+  .candado { top: 38%; font-size: clamp(1.6rem, 3vw, 2.6rem); }
+  .mundoEstrellas {
+    position: absolute; bottom: -0.2rem; left: 50%; transform: translateX(-50%); white-space: nowrap;
+    padding: 0.05rem 0.6rem; border-radius: 999px; background: rgba(11, 6, 48, 0.72);
+    font-size: clamp(0.7rem, 1.4vw, 1.05rem);
+  }
+}
+
+.progreso { width: 100%; height: 0.7rem; accent-color: var(--c); }
+.pregunta { margin: 0.5rem 0; font-size: clamp(1.2rem, 4.5vw, 1.6rem); }
+.pregunta strong { color: #fcc21b; }
+.opciones { display: grid; gap: 0.7rem; width: 100%; }
+.opcion {
+  padding: 0.95rem; border-radius: 1rem; border: 3px solid var(--c); cursor: pointer; font: inherit;
+  font-weight: 700; font-size: 1.15rem; color: #fff; background: rgba(255, 255, 255, 0.1);
+}
+.opcion:hover:not(:disabled) { background: rgba(255, 255, 255, 0.22); }
+.ok { background: #2f9e44; border-color: #b2f2bb; }
+.mal { background: #c92a2a; border-color: #ffc9c9; }
+.apagada { opacity: 0.4; }
+.mensaje { margin: 0; font-weight: 700; font-size: 1.1rem; }
+.estrellasGrandes { margin: 0; font-size: 3.2rem; color: #fcc21b; letter-spacing: 0.1em; }
+
+.boton:focus-visible, .opcion:focus-visible, .mundo:focus-visible, .avatar:focus-visible,
+.volver:focus-visible, .enlace:focus-visible, .campo:focus-visible { outline: 3px solid #fcc21b; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .pantalla, .pantalla * { transition: none !important; animation: none !important; } }
