@@ -169,7 +169,7 @@ export default function Home() {
       publica: true
     }
   ];
-const URL_CUADRO_ROJO = "/Eventos";
+
 
 // Entonces dime por qué amarras conmigo
 // Ya veo que no te enamoras
