@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const RUTAS_PUBLICAS = ["/", "/login", "/register", "/Eventos", "/Nosotros", "/mundo-del-ingles"];
+const RUTAS_PUBLICAS = ["/", "/login", "/register", "/Eventos", "/Nosotros", "/tienda", "/mundo-del-ingles"];
 
 // Rutas que exigen un rol concreto. Aquí es solo la "puerta"; los datos los protege RLS.
-const RUTAS_POR_ROL = [{ prefijo: "/panel-de-control", roles: ["PROFESOR", "DIRECTOR", "ADMINISTRADOR"] }];
+const RUTAS_POR_ROL = [
+  { prefijo: "/panel-de-control", roles: ["PROFESOR", "DIRECTOR", "ADMINISTRADOR"] },
+  { prefijo: "/tienda/pedidos", roles: ["DIRECTOR", "ADMINISTRADOR"] },
+];
 
 function esRutaPublica(pathname) {
   return RUTAS_PUBLICAS.some((ruta) =>
@@ -51,7 +54,9 @@ export async function proxy(request) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
-  const publica = esRutaPublica(pathname);
+  const regla = RUTAS_POR_ROL.find((r) => pathname === r.prefijo || pathname.startsWith(`${r.prefijo}/`));
+  // Una ruta con regla de rol (ej. /tienda/pedidos) nunca es pública, aunque su carpeta padre sí lo sea.
+  const publica = esRutaPublica(pathname) && !regla;
 
   if (!user && !publica) return redirigir("/login");
 
@@ -71,7 +76,6 @@ export async function proxy(request) {
       return redirigir("/login", { error: "cuenta_inactiva" });
     }
 
-    const regla = RUTAS_POR_ROL.find((r) => pathname === r.prefijo || pathname.startsWith(`${r.prefijo}/`));
     if (regla && !regla.roles.includes(String(perfil.rol).toUpperCase())) return redirigir("/");
   }
 
@@ -80,6 +84,6 @@ export async function proxy(request) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|imagenes|videos|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|webm|ogg|mov)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|imagenes|videos|audios|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|webm|ogg|mov|mp3)$).*)",
   ],
 };

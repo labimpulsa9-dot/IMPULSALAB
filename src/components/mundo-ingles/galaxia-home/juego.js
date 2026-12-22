@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { MUNDOS } from "@/lib/mundo-ingles/mundos";
+import { MUNDOS } from "../../../../libreria/mundo-ingles/mundos";
 import styles from "@/app/mundo-del-ingles/mundo.module.css";
 
 const CLAVE = "impulsa_mundo_ingles_v1";

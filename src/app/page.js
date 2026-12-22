@@ -35,7 +35,7 @@ const MENU_SUPERIOR = [
   {
     id: "tienda-digital",
     label: "Tienda digital",
-    href: "/impulsa-store",
+    href: "/tienda",
   },
 ];
 

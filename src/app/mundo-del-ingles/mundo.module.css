@@ -116,6 +116,97 @@
 .mensaje { margin: 0; font-weight: 700; font-size: 1.1rem; }
 .estrellasGrandes { margin: 0; font-size: 3.2rem; color: #fcc21b; letter-spacing: 0.1em; }
 
+/* Introducción del mundo: la profe explica (letra estilo Spotify) */
+.introAncha { max-width: 44rem; }
+.reproductor { display: flex; align-items: center; gap: 0.8rem; width: 100%; }
+.reproductor > .progreso { flex: 1; }
+.play {
+  flex: none; width: 4rem; height: 4rem; border-radius: 50%; cursor: pointer; font-size: 1.6rem;
+  border: 3px solid #fff; color: #2a0e4f; box-shadow: 0 5px 0 #b86a00;
+  background: linear-gradient(180deg, #ffe066 0%, #fcc21b 55%, #f29a0a 100%);
+}
+.play:active { transform: translateY(3px); box-shadow: 0 2px 0 #b86a00; }
+.play:focus-visible, .linea:focus-visible { outline: 3px solid #fcc21b; outline-offset: 3px; }
+
+.clase { display: flex; align-items: flex-end; gap: 0.5rem; width: 100%; }
+.escenario { position: relative; flex: 1; min-width: 0; }
+.letra {
+  position: relative; z-index: 1; width: 100%; list-style: none; margin: 0; padding: 6rem 0;
+  height: min(52vh, 26rem); overflow-y: auto; scrollbar-width: none; text-align: left;
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+}
+.letra::-webkit-scrollbar { display: none; }
+.linea {
+  display: block; width: 100%; padding: 0.35rem 0.2rem; text-align: left; cursor: pointer;
+  font: inherit; font-weight: 800; font-size: clamp(1.4rem, 5vw, 2.2rem); line-height: 1.2;
+  border: 0; background: none; color: rgba(255, 255, 255, 0.35); transition: color 0.25s ease;
+}
+.linea:hover { text-decoration: underline; }
+.lineaOn { color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
+.lineaOn .parte { opacity: 0.6; }
+.lineaOn .parteOn { opacity: 1; color: #fcc21b; }
+.audio { width: 100%; max-width: 22rem; }
+
+/* Imagen de la palabra que se está diciendo (detrás del texto) */
+.figura { position: absolute; inset: 0; z-index: 0; display: grid; place-items: center; pointer-events: none; }
+.figura img {
+  width: min(70%, 15rem); height: auto; opacity: 0.9; user-select: none;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+}
+.flota { animation: aparece 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both, flota 2.4s ease-in-out 0.5s infinite alternate; }
+.gira { animation: aparece 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both, gira 3s linear 0.5s infinite; }
+@keyframes aparece {
+  from { opacity: 0; transform: scale(0.2) rotate(-25deg); }
+  to { opacity: 0.9; transform: scale(1) rotate(0deg); }
+}
+@keyframes flota {
+  from { transform: translateY(0) rotate(-3deg); }
+  to { transform: translateY(-12px) rotate(3deg); }
+}
+@keyframes gira {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.profe {
+  flex: none; width: clamp(5rem, 22vw, 9rem); height: auto; scale: -1 1; /* mira hacia el texto */
+  pointer-events: none; user-select: none; transform-origin: 50% 100%;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+}
+.profeHabla { animation: balanceo 0.55s ease-in-out infinite alternate; }
+@keyframes balanceo {
+  from { transform: rotate(-2deg) translateY(0); }
+  to { transform: rotate(2deg) translateY(-5px); }
+}
+
 .boton:focus-visible, .opcion:focus-visible, .mundo:focus-visible, .avatar:focus-visible,
 .volver:focus-visible, .enlace:focus-visible, .campo:focus-visible { outline: 3px solid #fcc21b; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .pantalla, .pantalla * { transition: none !important; animation: none !important; } }
+
+/* ===== Imagen de la palabra al lado derecho, sin tapar el texto ===== */
+.introAncha { max-width: 58rem; }
+.escenario { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; align-items: center; gap: 1rem; }
+.letra { grid-column: 1; grid-row: 1; overflow-wrap: anywhere; }
+.figura { position: static; grid-column: 2; grid-row: 1; height: 13rem; }
+.figura img { width: auto; height: auto; max-width: 70%; max-height: 70%; object-fit: contain; }
+
+/* En celular no cabe al lado: la imagen va arriba y el texto abajo */
+@media (max-width: 700px) {
+  .escenario { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .figura { grid-column: 1; grid-row: 1; height: 10rem; }
+  .letra { grid-column: 1; grid-row: 2; height: min(36vh, 18rem); padding: 4rem 0; }
+}
+
+/* ===== Botones que alumbran y muestran su dibujo ===== */
+.opcion { position: relative; min-height: 4.5rem; padding-left: 4.5rem; padding-right: 4.5rem; }
+.conColor:hover:not(:disabled), .conColor:focus-visible:not(:disabled) {
+  background: var(--tono); color: var(--letra); border-color: #fff;
+  box-shadow: 0 0 1rem var(--tono), 0 0 2rem var(--tono);
+}
+.dibujo {
+  position: absolute; left: 0.6rem; top: 50%; width: 3.4rem; height: 3.4rem; object-fit: contain;
+  padding: 0.2rem; border-radius: 0.7rem; background: #fff;
+  transform: translateY(-50%) scale(0.5); opacity: 0; transition: opacity 0.2s, transform 0.2s;
+}
+.opcion:hover .dibujo, .opcion:focus-visible .dibujo, .ok .dibujo { opacity: 1; transform: translateY(-50%) scale(1); }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { MUNDOS } from "../../../libreria/mundo-ingles/mundos";
 import styles from "./mundo.module.css";
@@ -18,6 +18,20 @@ const IMAGENES_MUNDOS = [
   "mundoocho", "mundonueve", "mundodiez", "mundoonce", "mundodoce", "mundotrece",
 ];
 const AVATARES = ["🦜", "🐯", "🦊", "🐼", "🦄", "🐸"];
+const IMAGEN_PROFE = "/imagenes/mundos/aveprofe.png";
+// Canción de cada mundo: pon los archivos en public/audios/ como mundo-1.mp3 ... mundo-13.mp3
+const cancion = (id) => `/audios/mundo-${id}.mp3`;
+// Imágenes de las palabras: public/imagenes/palabras/red.png, blue.png, dog.png ... (nombre en inglés, minúsculas)
+const RUTA_PALABRAS = "/imagenes/palabras";
+const imagenPalabra = (en) => `${RUTA_PALABRAS}/${en.toLowerCase().replace(/\s+/g, "-")}.png`;
+// Palabras cuya imagen da vueltas (las demás flotan). Agrega o quita las que quieras.
+const GIRAN = ["red", "blue", "yellow", "green", "black"];
+// Color con el que alumbra cada botón. El segundo valor es el color de la letra.
+const COLORES = {
+  red: ["#e03131", "#fff"], blue: ["#1c7ed6", "#fff"], yellow: ["#ffd43b", "#1a1a1a"],
+  green: ["#2f9e44", "#fff"], black: ["#000000", "#fff"], white: ["#ffffff", "#1a1a1a"],
+  pink: ["#f783ac", "#1a1a1a"], brown: ["#8d5524", "#fff"], orange: ["#fd7e14", "#1a1a1a"],
+};
 
 // ---------- Plano del mapa (como la imagen de referencia, 1672 x 941) ----------
 const ANCHO_PLANO = 1672;
@@ -88,11 +102,61 @@ function decir(texto) {
   } catch {}
 }
 
+// Elige la mejor voz femenina del dispositivo para el idioma pedido ("es" o "en").
+// Las voces "Natural" u "Online" (Edge, Windows) y las de Apple suenan menos robóticas.
+function elegirVoz(idioma) {
+  try {
+    const voces = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().replace("_", "-").startsWith(idioma));
+    const puntos = (v) =>
+      (/natural|online|neural/i.test(v.name) ? 4 : 0) +
+      (/female|femenin|salome|dalia|elena|helena|sabina|paulina|laura|sonia|m[oó]nica|jenny|aria|michelle|libby|zira|samantha|karen|google/i.test(v.name) ? 2 : 0) +
+      (/\bmale\b|pablo|david|mark|jorge|diego|raul|alvaro|guy|ryan|davis|daniel/i.test(v.name) ? -6 : 0) +
+      (/es-(co|mx|us|419)/i.test(v.lang) ? 1 : 0);
+    return voces.sort((a, b) => puntos(b) - puntos(a))[0] || null;
+  } catch {
+    return null;
+  }
+}
+
+// Lee un texto en voz alta y avisa cuando termina.
+function hablar(texto, idioma) {
+  return new Promise((listo) => {
+    try {
+      const voz = new SpeechSynthesisUtterance(texto);
+      const elegida = elegirVoz(idioma);
+      voz.voice = elegida;
+      voz.lang = elegida?.lang || (idioma === "en" ? "en-US" : "es-ES");
+      voz.pitch = 1.05;
+      voz.rate = idioma === "en" ? 0.8 : 0.95; // el inglés más despacio para que se entienda bien
+      voz.onend = listo;
+      voz.onerror = listo;
+      window.speechSynthesis.speak(voz);
+    } catch {
+      listo();
+    }
+  });
+}
+
+// Guion de la profe para un mundo: saludo, cada palabra y despedida.
+function armarClase(m) {
+  const saludo = `¡Hola! Soy la Profe Colombianita. Hoy vamos a aprender: ${m.nombre}.`;
+  const despedida = "¡Muy bien! Ahora vamos a jugar.";
+  return [
+    { texto: saludo, partes: [[saludo, "es"]] },
+    ...m.preguntas.map(([es, en]) => ({
+      en,
+      es,
+      partes: [[en, "en"], [`significa ${es}`, "es"]],
+    })),
+    { texto: despedida, partes: [[despedida, "es"]] },
+  ];
+}
+
 export default function Juego() {
   const [listo, setListo] = useState(false);
   const [perfil, setPerfil] = useState(null); // { nombre, avatar }
   const [progreso, setProgreso] = useState({}); // { [idMundo]: estrellas }
-  const [vista, setVista] = useState("mapa"); // mapa | nivel | resultado
+  const [vista, setVista] = useState("mapa"); // mapa | intro | nivel | resultado
   const [nombre, setNombre] = useState("");
   const [avatar, setAvatar] = useState(AVATARES[0]);
   const [mundo, setMundo] = useState(null);
@@ -100,6 +164,12 @@ export default function Juego() {
   const [paso, setPaso] = useState(0);
   const [aciertos, setAciertos] = useState(0);
   const [elegida, setElegida] = useState(null);
+  const [sinCancion, setSinCancion] = useState(false);
+  const [hablando, setHablando] = useState(false);
+  const [linea, setLinea] = useState(-1);
+  const [parte, setParte] = useState(0);
+  const turno = useRef(0);
+  const clase = mundo ? armarClase(mundo) : [];
 
   // Carga el progreso guardado en este navegador
   useEffect(() => {
@@ -112,6 +182,23 @@ export default function Juego() {
     } catch {}
     setListo(true);
   }, []);
+
+  // Prepara las voces y corta el audio al salir de la página
+  useEffect(() => {
+    try { window.speechSynthesis.getVoices(); } catch {}
+    return () => {
+      turno.current += 1;
+      try { window.speechSynthesis.cancel(); } catch {}
+    };
+  }, []);
+
+  // Mantiene la línea que se está leyendo en el centro de la letra
+  useEffect(() => {
+    const activa = document.querySelector('[data-activa="true"]');
+    const caja = activa?.closest("[data-letra]");
+    if (!activa || !caja) return;
+    caja.scrollTo({ top: activa.offsetTop - caja.clientHeight / 2 + activa.clientHeight / 2, behavior: "smooth" });
+  }, [linea]);
 
   const guardar = (nuevoPerfil, nuevoProgreso) => {
     try {
@@ -130,7 +217,43 @@ export default function Juego() {
 
   const desbloqueado = (m) => m.id === 1 || (progreso[m.id - 1] ?? 0) >= 1;
 
+  const detener = () => {
+    turno.current += 1;
+    try { window.speechSynthesis.cancel(); } catch {}
+    setHablando(false);
+  };
+
+  const leerClase = async (desde) => {
+    detener();
+    const mio = turno.current;
+    setHablando(true);
+    await new Promise((r) => setTimeout(r, 80));
+    for (let i = desde; i < clase.length; i++) {
+      if (turno.current !== mio) return;
+      setLinea(i);
+      const partes = clase[i].partes;
+      for (let j = 0; j < partes.length; j++) {
+        if (turno.current !== mio) return;
+        setParte(j);
+        await hablar(partes[j][0], partes[j][1]);
+      }
+    }
+    if (turno.current === mio) {
+      setHablando(false);
+      setLinea(-1);
+    }
+  };
+
+  const abrirIntro = (m) => {
+    detener();
+    setLinea(-1);
+    setMundo(m);
+    setSinCancion(false);
+    setVista("intro");
+  };
+
   const empezar = (m) => {
+    detener();
     setMundo(m);
     setPreguntas(
       mezclar(m.preguntas).map(([es, ok, a, b]) => ({ es, ok, opciones: mezclar([ok, a, b]) }))
@@ -246,7 +369,7 @@ export default function Juego() {
                     "--y": `${((cy / ALTO_PLANO) * 100).toFixed(2)}%`,
                   }}
                   disabled={!abierto}
-                  onClick={() => empezar(m)}
+                  onClick={() => abrirIntro(m)}
                   aria-label={`Mundo ${m.id}: ${m.nombre}${abierto ? "" : ", bloqueado"}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -274,6 +397,85 @@ export default function Juego() {
     );
   }
 
+  // ---------- Introducción del mundo: la profe explica ----------
+  if (vista === "intro") {
+    return (
+      <main className={styles.pantalla} style={{ "--c": mundo.color }}>
+        <div className={`${styles.tarjeta} ${styles.introAncha}`}>
+          <h1 className={styles.titulo}>{mundo.emoji} {mundo.nombre}</h1>
+          <p className={styles.lema}>Dale play y la Profe Colombianita te lo explica.</p>
+          <div className={styles.reproductor}>
+            <button
+              type="button"
+              className={styles.play}
+              onClick={() => (hablando ? detener() : leerClase(Math.max(linea, 0)))}
+              aria-label={hablando ? "Pausar la explicación" : "Escuchar a la profe"}
+            >
+              {hablando ? "⏸" : "▶"}
+            </button>
+            <progress className={styles.progreso} value={linea + 1} max={clase.length} />
+          </div>
+          <div className={styles.clase}>
+            <div className={styles.escenario}>
+              {linea >= 0 && clase[linea]?.en && (
+                <div className={styles.figura} aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    key={clase[linea].en}
+                    className={GIRAN.includes(clase[linea].en.toLowerCase()) ? styles.gira : styles.flota}
+                    src={imagenPalabra(clase[linea].en)}
+                    alt=""
+                    draggable={false}
+                    onError={(e) => { e.currentTarget.style.display = "none"; }}
+                  />
+                </div>
+              )}
+              <ol className={styles.letra} data-letra aria-label="Explicación de la profe">
+                {clase.map((l, i) => (
+                  <li key={i}>
+                    <button
+                      type="button"
+                      data-activa={i === linea}
+                      className={`${styles.linea} ${i === linea ? styles.lineaOn : ""}`}
+                      onClick={() => leerClase(i)}
+                    >
+                      {l.en ? (
+                        <>
+                          <span className={`${styles.parte} ${i === linea && parte === 0 ? styles.parteOn : ""}`}>{l.en}</span>{" "}
+                          <span className={`${styles.parte} ${i === linea && parte === 1 ? styles.parteOn : ""}`}>significa «{l.es}»</span>
+                        </>
+                      ) : l.texto}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className={`${styles.profe} ${hablando ? styles.profeHabla : ""}`}
+              src={IMAGEN_PROFE}
+              alt="La Profe Colombianita"
+              draggable={false}
+            />
+          </div>
+          {!sinCancion && (
+            <audio
+              className={styles.audio}
+              controls
+              preload="metadata"
+              src={cancion(mundo.id)}
+              onError={() => setSinCancion(true)}
+            />
+          )}
+          <div className={styles.fila}>
+            <button className={styles.boton} onClick={() => empezar(mundo)}>¡Jugar!</button>
+            <button className={styles.enlace} onClick={() => { detener(); setVista("mapa"); }}>Volver al mapa</button>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   // ---------- Nivel ----------
   if (vista === "nivel") {
     const p = preguntas[paso];
@@ -289,8 +491,23 @@ export default function Juego() {
           <div className={styles.opciones}>
             {p.opciones.map((o) => {
               const estado = !elegida ? "" : o === p.ok ? styles.ok : o === elegida ? styles.mal : styles.apagada;
+              const color = COLORES[o.toLowerCase()];
               return (
-                <button key={o} className={`${styles.opcion} ${estado}`} onClick={() => responder(o)} disabled={!!elegida}>
+                <button
+                  key={o}
+                  className={`${styles.opcion} ${color ? styles.conColor : ""} ${estado}`}
+                  style={color ? { "--tono": color[0], "--letra": color[1] } : undefined}
+                  onClick={() => responder(o)}
+                  disabled={!!elegida}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    className={styles.dibujo}
+                    src={imagenPalabra(o)}
+                    alt=""
+                    draggable={false}
+                    onError={(e) => { e.currentTarget.style.display = "none"; }}
+                  />
                   {o}
                 </button>
               );
@@ -323,7 +540,7 @@ export default function Juego() {
         {e === 0 && <p className={styles.aviso}>Necesitas al menos 3 aciertos para abrir el siguiente mundo.</p>}
         <div className={styles.fila}>
           <button className={styles.boton} onClick={() => empezar(mundo)}>Repetir</button>
-          {e > 0 && sigue && <button className={styles.boton} onClick={() => empezar(sigue)}>Mundo {sigue.id}</button>}
+          {e > 0 && sigue && <button className={styles.boton} onClick={() => abrirIntro(sigue)}>Mundo {sigue.id}</button>}
         </div>
         <button className={styles.enlace} onClick={() => setVista("mapa")}>Volver al mapa</button>
       </div>
